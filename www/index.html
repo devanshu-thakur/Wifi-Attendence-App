@@ -1,1 +1,1522 @@
-<!DOCTYPE html><html><head><title>Wifi Attendance App</title></head><body><h1>Wifi Attendance App</h1></body></html></h1></body></title></head></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b101d">
+<title>Anti-Proxy Wi-Fi Attendance</title>
+<style>
+:root{
+  --bg:#0b101d;--surface:#131b2e;--surface2:#1b2640;--text:#f1f5f9;
+  --muted:#94a3b8;--accent:#6366f1;--accent-hover:#4f46e5;--accent2:#10b981;
+  --accent2-soft:rgba(16,185,129,.14);--border:#283552;
+  --warning:#f59e0b;--danger:#ef4444;--shadow:0 20px 50px rgba(0,0,0,.35);
+  --glow1:rgba(99,102,241,.18);--glow2:rgba(16,185,129,.12);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background-color:var(--bg);
+  background-image:radial-gradient(circle at 12% 0%,var(--glow1),transparent 42%),
+                   radial-gradient(circle at 88% 12%,var(--glow2),transparent 38%);
+  background-attachment:fixed;color:var(--text);
+  font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  transition:background-color .25s,color .25s;
+}
+body.light{
+  --bg:#f0f4fa;--surface:#fff;--surface2:#f6f8fc;--text:#0f172a;
+  --muted:#64748b;--accent:#4f46e5;--accent-hover:#4338ca;--accent2:#059669;
+  --accent2-soft:rgba(5,150,105,.10);--border:#dbe3f0;
+  --shadow:0 20px 45px rgba(15,23,42,.08);
+  --glow1:rgba(79,70,229,.11);--glow2:rgba(5,150,105,.09);
+}
+body.large-text{font-size:17px}
+body{--user-accent:var(--accent)}
+body.font-serif{font-family:Georgia,"Times New Roman",serif}
+body.font-mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+
+/* Expanded Accent Color Themes */
+body.accent-cyan{--accent:#0891b2;--accent-hover:#0e7490;--accent2:#22d3ee;--glow1:rgba(8,145,178,.22)}
+body.accent-rose{--accent:#e11d48;--accent-hover:#be123c;--accent2:#fb7185;--glow1:rgba(225,29,72,.22)}
+body.accent-amber{--accent:#d97706;--accent-hover:#b45309;--accent2:#fbbf24;--glow1:rgba(217,119,6,.22)}
+body.accent-violet{--accent:#8b5cf6;--accent-hover:#7c3aed;--accent2:#c084fc;--glow1:rgba(139,92,246,.22)}
+body.accent-emerald{--accent:#059669;--accent-hover:#047857;--accent2:#34d399;--glow1:rgba(5,150,105,.22)}
+body.accent-crimson{--accent:#dc2626;--accent-hover:#991b1b;--accent2:#f87171;--glow1:rgba(220,38,38,.22)}
+body.accent-teal{--accent:#0d9488;--accent-hover:#0f766e;--accent2:#2dd4bf;--glow1:rgba(13,148,136,.22)}
+body.accent-fuchsia{--accent:#c026d3;--accent-hover:#a21caf;--accent2:#e879f9;--glow1:rgba(192,38,211,.22)}
+body.accent-lime{--accent:#65a30d;--accent-hover:#4d7c0f;--accent2:#a3e635;--glow1:rgba(101,163,13,.22)}
+
+body.compact .container{padding-top:14px}
+body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.container{width:min(100% - 28px,820px);margin:auto;padding:26px 0 40px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.brand{display:flex;gap:13px;align-items:center}
+.brandmark{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 35%,transparent);display:grid;place-items:center;color:white;font-weight:800;letter-spacing:.5px}
+.brand h1{font-size:18px;margin:0;line-height:1.25}
+.brand small{color:var(--muted)}
+.menu-wrap{position:relative}
+.menu-button{border:1px solid var(--border);background:var(--surface);color:var(--text);width:43px;height:43px;border-radius:13px;font-size:23px;cursor:pointer}
+.menu-button:hover{border-color:var(--accent);background:var(--surface2)}
+.menu{display:none;position:absolute;right:0;top:50px;width:295px;max-height:82vh;overflow-y:auto;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);z-index:25}
+.menu.open{display:block}
+.menu-label{font-size:11px;letter-spacing:1px;color:var(--muted);padding:8px;font-weight:700}
+.menu-item{display:block;width:100%;border:0;background:transparent;color:var(--text);padding:10px 12px;text-align:left;border-radius:10px;cursor:pointer;font-weight:500;font-size:14px}
+.menu-item:hover{background:var(--surface2);color:var(--accent)}
+.theme-options{display:flex;gap:6px;padding:5px}
+.theme-btn{flex:1;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:8px 5px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:600}
+.theme-btn:hover{border-color:var(--accent)}
+.theme-btn.active{background:var(--accent);border-color:var(--accent);color:white}
+.hero{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));background:linear-gradient(135deg,var(--surface),color-mix(in srgb,var(--accent) 12%,var(--surface2)));border-radius:24px;padding:26px;margin-bottom:18px;box-shadow:var(--shadow);animation:fadeUp .45s ease}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;color:var(--accent2);background:var(--accent2-soft);padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.hero h2{font-size:26px;line-height:1.2;margin:10px 0 6px}
+.hero p{margin:0;color:var(--muted)}
+.clockline{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.status-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--border);border-radius:30px;background:var(--surface2);font-size:12px;font-weight:600}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2)}
+.status-dot.offline{background:var(--warning)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:21px;padding:23px;margin-bottom:18px;box-shadow:var(--shadow);animation:fadeUp .5s ease}
+.profile{display:flex;align-items:center;gap:16px;padding:17px;background:var(--surface2);border:1px solid var(--border);border-radius:16px;margin-bottom:23px}
+.avatar{width:54px;height:54px;border-radius:16px;flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 30%,transparent);display:grid;place-items:center;color:white;font-weight:800;font-size:18px}
+.profile h3{margin:0;font-size:17px}
+.profile h3 a:hover{color:var(--accent)}
+.profile p{margin:3px 0;color:var(--muted);font-size:13px}
+.tag{display:inline-block;margin-top:5px;background:var(--accent2-soft);border:1px solid color-mix(in srgb,var(--accent2) 35%,transparent);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;color:var(--accent2)}
+label{display:block;font-weight:650;margin-bottom:8px;margin-top:14px}
+label:first-of-type{margin-top:0}
+input,select{width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:13px;padding:14px 15px;font-size:15px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+input::placeholder{color:var(--muted)}
+.input-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;margin-top:7px}
+.validation{min-height:20px;font-size:12px;margin-top:6px;color:var(--muted)}
+.validation.good{color:var(--accent2)}
+.validation.bad{color:var(--warning)}
+.fp-box{margin-top:14px;padding:14px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.fp-status{font-size:12px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;flex:1 1 220px}
+.fp-btn{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--text);padding:10px 14px;border-radius:11px;font-size:13px;font-weight:650;cursor:pointer;white-space:nowrap}
+.fp-btn:hover{background:var(--accent);color:#fff}
+.fp-btn.verified{border-color:var(--accent2);background:var(--accent2-soft);color:var(--accent2)}
+.submit{width:100%;margin-top:16px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent-hover));box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 32%,transparent);color:#fff;font-size:15px;font-weight:700;padding:15px;cursor:pointer;transition:transform .1s,filter .15s}
+.submit:hover{filter:brightness(1.08)}
+.submit:active{transform:scale(.99)}
+.submit:disabled{opacity:.65;cursor:wait}
+.notice{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent2);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+.notice h3{margin:0 0 10px;font-size:15px;color:var(--accent2)}
+.notice ul{margin:0;padding-left:20px}
+.notice li{margin:8px 0;color:var(--muted);font-size:13px}
+.notice strong{color:var(--text)}
+.records-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.records-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.records-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+th,td{padding:11px 13px;border-bottom:1px solid var(--border)}
+th{background:var(--surface2);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+tr:last-child td{border-bottom:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+
+/* Rolling OTP Banner & Teacher Dashboard */
+.otp-banner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--surface2)),var(--surface2));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));margin-bottom:14px}
+.otp-code-display{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:32px;font-weight:800;letter-spacing:6px;color:var(--accent2)}
+.otp-timer-pill{font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;background:var(--surface);border:1px solid var(--border)}
+.alert-badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(239,68,68,.16);color:#f87171;border:1px solid rgba(239,68,68,.35)}
+.safe-badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(16,185,129,.16);color:#10b981;border:1px solid rgba(16,185,129,.35)}
+.self-check-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.self-check-row input{flex:1 1 210px}
+.meter-box{margin-top:14px;padding:15px;border-radius:14px;background:var(--surface2);border:1px solid var(--border)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 5px}
+.campus-footer{margin-top:28px;padding:25px 20px;background:var(--surface);border:1px solid var(--border);border-radius:20px;text-align:center;box-shadow:var(--shadow)}
+.footer-logo{font-size:21px;font-weight:850;letter-spacing:2px;background:linear-gradient(135deg,var(--accent),var(--accent2));background-clip:text;-webkit-background-clip:text;color:transparent}
+.campus-footer p{color:var(--muted);font-size:13px;margin:7px 0}
+.footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:20px 0}
+.footer-links a{color:var(--accent);text-decoration:none;font-weight:600;font-size:13px}
+.footer-links a:hover{text-decoration:underline}
+.footer-bottom{border-top:1px solid var(--border);padding-top:15px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:11px}
+.overlay{display:none;position:fixed;inset:0;z-index:30;background:rgba(3,7,16,.75);backdrop-filter:blur(4px);padding:18px;place-items:center}
+.overlay.show{display:grid}
+.modal{width:min(100%,680px);max-height:88vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-22px;background:var(--surface);padding:4px 0 12px;z-index:2;border-bottom:1px solid var(--border)}
+.modal-head h2{font-size:20px;margin:0}
+.close{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;width:36px;height:36px;font-size:20px;cursor:pointer}
+.close:hover{border-color:var(--accent);color:var(--accent)}
+.section{margin:18px 0}
+.section h3{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.9px;margin:0 0 10px}
+.row{display:flex;justify-content:space-between;gap:18px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.row:last-child{border-bottom:0}
+.row .key{color:var(--muted);flex:0 0 42%}
+.row .value{text-align:right;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+.quick-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-bottom:18px}
+.quick-stat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+.quick-stat .stat-label{font-size:12px;color:var(--muted)}
+.quick-stat .stat-value{font-weight:750;font-size:18px;margin-top:5px}
+.activity-list{display:grid;gap:8px}
+.activity-item{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12px}
+.activity-item time{color:var(--muted);min-width:70px}
+.palette-overlay{display:none;position:fixed;inset:0;z-index:60;background:rgba(2,6,18,.65);backdrop-filter:blur(4px);padding:18px;place-items:start center}
+.palette-overlay.show{display:grid}
+.palette-box{margin-top:min(15vh,120px);width:min(100%,520px);background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.palette-box input{border:0;border-bottom:1px solid var(--border);border-radius:0}
+.palette-results{max-height:330px;overflow:auto;padding:8px}
+.palette-item{display:block;width:100%;text-align:left;background:transparent;color:var(--text);border:0;padding:12px;border-radius:10px;cursor:pointer}
+.palette-item:hover,.palette-item:focus{background:var(--surface2);outline:none}
+.color-options{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px}
+.color-btn{border:1px solid var(--border);border-radius:9px;padding:7px 8px;background:var(--surface2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.color-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.color-btn.active{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.toast-area{position:fixed;right:18px;bottom:18px;z-index:50;display:grid;gap:10px;width:min(360px,calc(100% - 36px))}
+.toast{padding:14px 16px;border:1px solid var(--border);background:var(--surface);border-radius:14px;box-shadow:var(--shadow);animation:fadeUp .2s ease;font-size:13px}
+.toast strong{display:block;margin-bottom:3px}
+.faq details{border:1px solid var(--border);background:var(--surface2);border-radius:12px;padding:12px 14px;margin:9px 0}
+.faq summary{cursor:pointer;font-weight:650}
+.faq details p{color:var(--muted);font-size:13px;margin:9px 0 0}
+.progress-track{height:6px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:12px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+
+/* Redis-Lite Terminal Styling */
+.redis-screen{background:#090d16;color:#34d399;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;padding:14px;border-radius:14px;border:1px solid #1e293b;height:260px;overflow-y:auto;line-height:1.5;margin-bottom:10px}
+.redis-line{margin:3px 0;white-space:pre-wrap;word-break:break-word}
+.redis-line.cmd{color:#93c5fd}
+.redis-line.err{color:#f87171}
+.redis-input-row{display:flex;gap:8px;align-items:center}
+.redis-prompt{font-family:ui-monospace,Consolas,monospace;color:var(--accent2);font-weight:700}
+
+/* Mass Bunk Calculator Styling */
+.bunk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:10px}
+.bunk-result{margin-top:16px;padding:16px;border-radius:14px;background:var(--surface2);border:1px solid var(--border)}
+.bunk-badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;margin-bottom:8px}
+.bunk-badge.safe{background:rgba(16,185,129,.16);color:#10b981}
+.bunk-badge.danger{background:rgba(239,68,68,.16);color:#ef4444}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Classic UI mode */
+body.classic-mode{background-color:rgb(86,6,126)!important;background-image:none!important;text-align:center;color:white!important;font-family:serif!important;font-style:italic;font-size:2rem;display:grid}
+#classicView{display:none;width:100%;padding:0 .75rem}
+body.classic-mode #modernView{display:none}
+body.classic-mode #classicView{display:grid}
+.classic-topbar{display:flex;justify-content:flex-end;padding:.6rem .25rem 0}
+.classic-back-btn{background:rgba(0,0,0,.65);color:aqua;border:1px solid aqua;border-radius:1rem;padding:.4rem .9rem;font-size:.95rem;font-style:normal;font-family:system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.classic-back-btn:hover{background:aqua;color:black}
+.classic-title{color:aqua;text-align:center;font-size:clamp(1.35rem,5.5vw,1.9rem);white-space:nowrap;margin:.6rem 0 .9rem}
+#classic_div1{display:grid;background-color:red;border-radius:2rem;padding:.4rem .9rem 1rem;box-shadow:0 4px 12px 0 #000;max-width:36rem;width:100%;margin:0 auto}
+.classic-name-bar{background-color:rgb(97,40,0);border-radius:2rem;padding:.5rem 1rem;margin:.4rem 0 .65rem;font-size:clamp(1.65rem,7.2vw,2.75rem);white-space:nowrap}
+.classic-sub-line{margin:.25rem 0;font-size:clamp(1.05rem,4vw,1.45rem);white-space:nowrap}
+.classic-input{width:min(17rem,100%);height:2.8rem;background-color:rgb(67,226,43);text-align:left;padding-left:1rem;padding-right:1rem;color:#000;font-size:1.25rem;border-radius:2rem;border:2px solid #333;margin-bottom:.6rem}
+.classic-input::placeholder{color:#000;font-size:1.15rem;font-style:italic;text-align:center}
+#classic_click{background-color:blue;color:white;text-align:center;width:8rem;height:2.9rem;font-size:1.15rem;border-radius:2rem;cursor:pointer;border:2px solid #ccc}
+#classic_div2{display:grid;place-items:center;background-color:aqua;border-radius:3rem;max-width:34rem;width:100%;margin:1rem auto 0;padding:1.2rem;box-shadow:0 4px 12px 0 #000}
+
+@media(max-width:480px){
+ .container{width:calc(100% - 20px);padding-top:18px}
+ .hero,.card{padding:19px}.hero h2{font-size:23px}
+ .row{gap:10px}.row .key{flex-basis:38%}
+ .footer-bottom{justify-content:center}
+}
+</style>
+</head>
+<body>
+<div id="modernView">
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brandmark">AP</div>
+        <div><h1>Wi-Fi Attendance</h1><small>Anti-Proxy Biometric Portal</small></div>
+      </div>
+      <div class="menu-wrap">
+        <button class="menu-button" id="menuBtn" aria-label="Open settings" aria-expanded="false">⋮</button>
+        <div class="menu" id="menu">
+                    <div class="menu-label">SYSTEM & TOOLS</div>
+          <button class="menu-item" id="serverCfgBtn">Set Backend Tunnel URL</button>
+          <button class="menu-item" id="readmeBtn">Project README &amp; Docs</button>
+          <button class="menu-item" id="infoBtn">System information (Detailed)</button>
+          <button class="menu-item" id="redisBtn">Redis-Lite Terminal</button>
+          <button class="menu-item" id="bunkBtn">Mass Bunk & Remaining Days</button>
+          <button class="menu-item" id="faqBtn">Attendance FAQ</button>
+          <div class="menu-label">INTERFACE</div>
+          <button class="menu-item" id="classicBtn">Classic UI</button>
+          <div class="menu-label">APPEARANCE</div>
+          <div class="theme-options">
+            <button class="theme-btn" data-theme="dark">Dark</button>
+            <button class="theme-btn" data-theme="light">Light</button>
+            <button class="theme-btn" data-theme="system">System</button>
+          </div>
+          <div class="menu-label">ACCENT COLOUR (10 THEMES)</div>
+          <div class="color-options">
+            <button class="color-btn" data-accent="default"><span class="color-dot" style="background:#6366f1"></span>Indigo</button>
+            <button class="color-btn" data-accent="cyan"><span class="color-dot" style="background:#0891b2"></span>Cyan</button>
+            <button class="color-btn" data-accent="rose"><span class="color-dot" style="background:#e11d48"></span>Rose</button>
+            <button class="color-btn" data-accent="amber"><span class="color-dot" style="background:#d97706"></span>Amber</button>
+            <button class="color-btn" data-accent="violet"><span class="color-dot" style="background:#8b5cf6"></span>Violet</button>
+            <button class="color-btn" data-accent="emerald"><span class="color-dot" style="background:#059669"></span>Emerald</button>
+            <button class="color-btn" data-accent="crimson"><span class="color-dot" style="background:#dc2626"></span>Crimson</button>
+            <button class="color-btn" data-accent="teal"><span class="color-dot" style="background:#0d9488"></span>Teal</button>
+            <button class="color-btn" data-accent="fuchsia"><span class="color-dot" style="background:#c026d3"></span>Fuchsia</button>
+            <button class="color-btn" data-accent="lime"><span class="color-dot" style="background:#65a30d"></span>Lime</button>
+          </div>
+          <div class="menu-label">PREFERENCES</div>
+          <button class="menu-item" id="fontBtn">Toggle larger text</button>
+          <button class="menu-item" id="compactBtn">Toggle compact spacing</button>
+          <button class="menu-item" id="motionBtn">Toggle animations</button>
+          <button class="menu-item" id="paletteBtn">Command palette (Ctrl+K)</button>
+          <button class="menu-item" id="soundBtn">Toggle UI sound</button>
+          <button class="menu-item" id="hapticBtn">Toggle haptic feedback</button>
+          <button class="menu-item" id="fontChoiceBtn">Cycle font</button>
+          <button class="menu-item" id="resetPrefsBtn">Reset preferences</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">CSE-1003 · FoCP</div>
+      <h2>Attendance Verification</h2>
+      <p>Verify your Hardware Unique ID, classroom Rolling OTP, and optional biometric fingerprint from authorized Wi-Fi.</p>
+      <div class="clockline">
+        <span class="status-pill"><span class="status-dot" id="onlineDot"></span><span id="onlineStatus">Checking connectivity</span></span>
+        <span class="status-pill" id="clockPill">Loading clock…</span>
+        <span class="status-pill" id="greetingPill">Welcome</span>
+      </div>
+    </section>
+
+    <section class="quick-stats" aria-label="Interface session statistics">
+      <div class="quick-stat"><div class="stat-label">Page session</div><div class="stat-value" id="sessionDuration">00:00</div></div>
+      <div class="quick-stat"><div class="stat-label">SQL Marked Count</div><div class="stat-value" id="sqlTotalCount">—</div></div>
+      <div class="quick-stat"><div class="stat-label">Proxy Alerts Blocked</div><div class="stat-value" id="flaggedCountBadge" style="color:#f87171">0</div></div>
+      <div class="quick-stat"><div class="stat-label">Active Accent</div><div class="stat-value" id="activeAccentStat">Indigo</div></div>
+    </section>
+
+    <!-- Student Attendance Submission Card -->
+    <main class="card">
+      <div class="profile">
+        <div class="avatar">DT</div>
+        <div>
+          <h3><a href="https://github.com/devanshu-thakur" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">Devanshu Thakur</a></h3>
+          <p>Scholar Number: 26U020097</p>
+          <p>Fundamentals of Computer Programming</p>
+          <span class="tag">CSE-1003</span>
+        </div>
+      </div>
+
+      <form id="attForm">
+        <label for="name_box">Student Full Name</label>
+        <input type="text" name="student_name" id="name_box" placeholder="Enter your full name (e.g., Devanshu Thakur)" autocomplete="name" maxlength="80" required>
+
+        <label for="input_box">Scholar Number</label>
+        <input type="text" name="scholar_no" id="input_box" placeholder="Enter your 9-character scholar number" autocomplete="off" maxlength="9" required>
+        <div class="input-meta"><span>9 characters required</span><span id="charCount">0 / 9</span></div>
+        <div class="validation" id="validationMsg" aria-live="polite">Enter your name, scholar number, and live classroom OTP.</div>
+        <div class="progress-track"><div class="progress-fill" id="inputProgress"></div></div>
+
+        <label for="otp_box">Classroom Rolling OTP (4-Digit Code)</label>
+        <input type="text" name="otp_code" id="otp_box" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Enter 4-digit OTP shown on projector" autocomplete="off" required>
+
+        <div class="fp-box">
+          <div class="fp-status" id="fpStatusText">Fingerprint ID (Optional): Not scanned</div>
+          <button type="button" class="fp-btn" id="scanFpBtn">Scan Fingerprint (Optional)</button>
+        </div>
+
+        <button type="submit" class="submit" id="submitBtn">Submit Attendance to MySQL</button>
+      </form>
+    </main>
+
+    <!-- Feature 5: Student Self-Check & 75% Attendance Meter -->
+    <section class="card" id="selfCheckSection">
+      <div class="records-header">
+        <div>
+          <h3 style="margin:0">Student Attendance Self-Check &amp; 75% Meter</h3>
+          <small style="color:var(--muted)">Check your recorded classes and verify eligibility against the 75% rule.</small>
+        </div>
+      </div>
+      <div class="self-check-row">
+        <input type="text" id="selfCheckInput" placeholder="Enter Scholar Number (e.g., 26U020097)" maxlength="9">
+        <button type="button" class="fp-btn" id="selfCheckBtn">Check My Attendance %</button>
+      </div>
+      <div class="meter-box" id="selfCheckResult" style="display:none"></div>
+    </section>
+
+    <!-- Feature 1 & Rolling OTP: Live Teacher Dashboard + CSV Export -->
+    <section class="card" id="sqlRecordsSection">
+      <div class="records-header">
+        <div>
+          <h3 style="margin:0">Teacher Dashboard &amp; Live MySQL Records</h3>
+          <small style="color:var(--muted)" id="sqlLastSync">Fetching records from backend…</small>
+        </div>
+        <div class="records-actions">
+          <input type="date" id="filterDateInput" style="width:auto;padding:8px 11px;font-size:13px" title="Filter by date">
+          <button type="button" class="fp-btn" id="clearDateFilterBtn">All Dates</button>
+          <button type="button" class="fp-btn" id="refreshSqlBtn">Refresh SQL</button>
+          <button type="button" class="fp-btn verified" id="exportCsvBtn">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- Teacher-Only PIN Locked Rolling OTP Display -->
+      <div class="otp-banner" id="otpLockBox">
+        <div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--muted);text-transform:uppercase">Teacher-Only Rolling OTP (PIN Protected)</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px">Hidden from student devices. Unlock with Teacher PIN to display &amp; announce the 30s code.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input type="password" id="teacherPinInput" maxlength="8" placeholder="Teacher PIN" style="width:130px;padding:9px 12px;font-size:13px">
+          <button type="button" class="fp-btn" id="unlockOtpBtn">Unlock OTP</button>
+        </div>
+      </div>
+
+      <div class="otp-banner" id="otpLiveBox" style="display:none">
+        <div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--muted);text-transform:uppercase">Active Classroom Rolling OTP (Refreshes Every 30s)</div>
+          <div class="otp-code-display" id="liveOtpCode">----</div>
+        </div>
+        <div style="text-align:right">
+          <span class="otp-timer-pill" id="liveOtpTimer">Syncing timer…</span>
+          <div style="margin-top:8px">
+            <button type="button" class="fp-btn" id="lockOtpBtn" style="padding:6px 11px;font-size:12px">Lock OTP</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="records-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Scholar No</th>
+              <th>Fingerprint ID</th>
+              <th>Marked Time</th>
+            </tr>
+          </thead>
+          <tbody id="sqlRecordsBody">
+            <tr><td colspan="5" style="color:var(--muted);text-align:center">Loading records from MySQL…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Feature 4: Duplicate Hardware / Proxy Collision Alert Log -->
+    <section class="card" id="flaggedSection">
+      <div class="records-header">
+        <div>
+          <h3 style="margin:0">Blocked Proxy &amp; Hardware Collision Alerts</h3>
+          <small style="color:var(--muted)">Real-time log of blocked duplicate devices, invalid OTPs, and off-network requests.</small>
+        </div>
+        <button type="button" class="fp-btn" id="refreshFlaggedBtn">Refresh Alerts</button>
+      </div>
+      <div class="records-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Scholar No</th>
+              <th>Reason</th>
+              <th>Hardware Hash / IP</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="flaggedRecordsBody">
+            <tr><td colspan="5" style="color:var(--muted);text-align:center">Checking proxy alert log…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="notice">
+      <h3>Attendance Requirements</h3>
+      <ul>
+        <li><strong>Classroom network &amp; Rolling OTP:</strong> Submissions require both authorized classroom Wi-Fi IP and the active 30-second Rolling OTP displayed on the teacher screen.</li>
+        <li><strong>Mobile devices only:</strong> Laptops and desktop PCs are blocked by the server. Turn off <em>Desktop site</em> mode on your phone.</li>
+        <li><strong>Primary Hardware Unique ID:</strong> GPU + Canvas + Device traits combined with browser headers lock each physical device uniquely per submission.</li>
+        <li><strong>Proxy Collision Detection:</strong> Any attempt to reuse a device, scholar number, or biometric credential is blocked and logged to the Proxy Alert table.</li>
+      </ul>
+    </section>
+
+    <section class="card faq" id="faqSection">
+      <h3 style="margin-top:0">Attendance FAQ</h3>
+      <details><summary>How does the 30-second Rolling OTP work with Hardware Unique ID?</summary><p>The C++ server computes a time-windowed 4-digit OTP every 30 seconds (with a 30-second grace buffer for network lag) alongside your primary WebGL/Canvas Hardware Unique ID hash and Wi-Fi IP verification.</p></details>
+      <details><summary>How is my Fingerprint ID stored in MySQL?</summary><p>Your browser uses the WebAuthn API to verify your biometric sensor locally inside your phone's secure chip and sends only the cryptographic Credential ID string to MySQL—never your raw fingerprint image.</p></details>
+      <details><summary>What triggers a Proxy Collision Alert?</summary><p>Submitting from an already-used Hardware Unique ID, submitting a duplicate Scholar Number, entering an expired/wrong OTP, or connecting from outside the authorized classroom Wi-Fi logs an alert in MySQL.</p></details>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top:0">Local Activity Timeline</h3>
+      <p style="color:var(--muted);font-size:13px">Interface actions recorded in this page session only.</p>
+      <div class="activity-list" id="activityList"></div>
+      <button type="button" class="menu-item" id="clearActivity" style="margin-top:8px">Clear local timeline</button>
+    </section>
+
+    <footer class="campus-footer">
+      <div class="footer-logo">IIIT BHOPAL</div>
+      <p>Indian Institute of Information Technology, Bhopal</p>
+      <p>Anti-Proxy Biometric Attendance Portal · CSE-1003</p>
+      <div class="footer-links">
+        <a href="https://iiitbhopal.ac.in/" target="_blank" rel="noopener noreferrer">Official Website</a>
+        <a href="https://github.com/devanshu-thakur" target="_blank" rel="noopener noreferrer">Developer GitHub</a>
+      </div>
+      <div class="footer-bottom"><span>Student-developed academic project</span><span>© 2026</span></div>
+    </footer>
+  </div>
+
+  
+  <!-- Backend Tunnel URL Modal -->
+  <div class="overlay" id="serverCfgOverlay" role="dialog" aria-modal="true" aria-labelledby="serverCfgTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="serverCfgTitle">Backend Tunnel URL</h2>
+        <button class="close" id="closeServerCfg" aria-label="Close">&times;</button>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:10px 0">Update your Cloudflare Tunnel URL inside the APK anytime without rebuilding the app.</p>
+      <label for="apkServerInput">Server / Cloudflare Tunnel URL</label>
+      <input type="url" id="apkServerInput" placeholder="https://your-tunnel.trycloudflare.com">
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button type="button" class="submit" id="saveApkServerBtn" style="margin-top:0">Save URL</button>
+        <button type="button" class="fp-btn" id="resetApkServerBtn">Reset Default</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed System Information Modal -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Detailed System Information</h2>
+        <button class="close" id="closeModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="section">
+        <h3>Hardware &amp; Compute</h3>
+        <div class="row"><span class="key">CPU Logical Cores</span><span class="value" id="cpuInfo">—</span></div>
+        <div class="row"><span class="key">Approx. Device Memory</span><span class="value" id="ramInfo">—</span></div>
+        <div class="row"><span class="key">GPU / WebGL Renderer</span><span class="value" id="gpuInfo">—</span></div>
+        <div class="row"><span class="key">Max Touch Points</span><span class="value" id="touchInfo">—</span></div>
+        <div class="row"><span class="key">Battery Status</span><span class="value" id="batteryInfo">—</span></div>
+      </div>
+      <div class="section">
+        <h3>Display &amp; Color Capabilities</h3>
+        <div class="row"><span class="key">Viewport (CSS px)</span><span class="value" id="screenInfo">—</span></div>
+        <div class="row"><span class="key">Physical Resolution</span><span class="value" id="physicalScreenInfo">—</span></div>
+        <div class="row"><span class="key">Device Pixel Ratio (DPR)</span><span class="value" id="dprInfo">—</span></div>
+        <div class="row"><span class="key">Color Depth &amp; Gamut</span><span class="value" id="colorDepthInfo">—</span></div>
+        <div class="row"><span class="key">Screen Orientation</span><span class="value" id="orientInfo">—</span></div>
+      </div>
+      <div class="section">
+        <h3>Network &amp; Security Context</h3>
+        <div class="row"><span class="key">Online Status</span><span class="value" id="networkStatusDetail">—</span></div>
+        <div class="row"><span class="key">Connection Type / Downlink</span><span class="value" id="networkTypeDetail">—</span></div>
+        <div class="row"><span class="key">RTT Latency Estimate</span><span class="value" id="rttInfo">—</span></div>
+        <div class="row"><span class="key">Secure Context (HTTPS)</span><span class="value" id="secureCtxInfo">—</span></div>
+        <div class="row"><span class="key">WebAuthn Biometric Support</span><span class="value" id="webauthnInfo">—</span></div>
+        <div class="row"><span class="key">Active Fingerprint ID</span><span class="value" id="modalFpInfo">Not scanned</span></div>
+      </div>
+      <div class="section">
+        <h3>Browser, OS &amp; Storage</h3>
+        <div class="row"><span class="key">Browser Engine</span><span class="value" id="browserInfo">—</span></div>
+        <div class="row"><span class="key">Platform / OS</span><span class="value" id="platformInfo">—</span></div>
+        <div class="row"><span class="key">User-Agent String</span><span class="value" id="uaFullInfo">—</span></div>
+        <div class="row"><span class="key">Language / Timezone</span><span class="value" id="langTzInfo">—</span></div>
+        <div class="row"><span class="key">Cookies / LocalStorage</span><span class="value" id="storageQuotaInfo">—</span></div>
+        <div class="row"><span class="key">Backend Routes</span><span class="value">POST /mark · GET /records · /otp · /flagged · /student-status</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Redis-Lite Local Terminal Modal -->
+  <div class="overlay" id="redisOverlay" role="dialog" aria-modal="true" aria-labelledby="redisTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="redisTitle">Redis-Lite Terminal (LocalStorage)</h2>
+        <button class="close" id="closeRedis" aria-label="Close">&times;</button>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:10px 0">In-browser key-value store backed by <code>localStorage</code>. Type <code>HELP</code> to list supported commands.</p>
+      <div class="redis-screen" id="redisOutput"></div>
+      <form id="redisForm" class="redis-input-row">
+        <span class="redis-prompt">redis&gt;</span>
+        <input type="text" id="redisInput" placeholder="SET key value | GET key | KEYS * | DEL key | INFO | CLEAR" autocomplete="off">
+        <button type="submit" class="fp-btn">Run</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mass Bunk & Remaining Days Calculator Modal -->
+  <div class="overlay" id="bunkOverlay" role="dialog" aria-modal="true" aria-labelledby="bunkTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="bunkTitle">Mass Bunk &amp; Remaining Days Calculator</h2>
+        <button class="close" id="closeBunk" aria-label="Close">&times;</button>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:10px 0">Calculate how many classes or days you can safely bunk while staying above your target attendance percentage. Saved automatically in <code>localStorage</code>.</p>
+      <div class="bunk-grid">
+        <div>
+          <label for="bunkAttended">Classes Attended</label>
+          <input type="number" id="bunkAttended" min="0" value="32">
+        </div>
+        <div>
+          <label for="bunkConducted">Classes Conducted</label>
+          <input type="number" id="bunkConducted" min="1" value="40">
+        </div>
+        <div>
+          <label for="bunkRemaining">Remaining Classes/Days</label>
+          <input type="number" id="bunkRemaining" min="0" value="20">
+        </div>
+        <div>
+          <label for="bunkTarget">Target % Required</label>
+          <input type="number" id="bunkTarget" min="1" max="100" value="75">
+        </div>
+      </div>
+      <div class="bunk-result" id="bunkResultBox"></div>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button type="button" class="submit" id="saveBunkBtn" style="margin-top:0">Save Calculation Locally</button>
+        <button type="button" class="fp-btn" id="resetBunkBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project README & Documentation Modal -->
+  <div class="overlay" id="readmeOverlay" role="dialog" aria-modal="true" aria-labelledby="readmeTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="readmeTitle">Anti-Proxy Wi-Fi Attendance System — README</h2>
+        <button class="close" id="closeReadme" aria-label="Close">&times;</button>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:10px 0">
+        A fast, lightweight attendance verification system built in <strong>C++</strong> and <strong>MySQL</strong> for <strong>FoCP (CSE-1003)</strong> at <strong>IIIT Bhopal</strong>. Designed to prevent proxy attendance without relying on GPS or third-party location APIs by combining hardware-level device identification, classroom Wi-Fi IP checks, teacher-locked rolling OTPs, and optional WebAuthn biometrics.
+      </p>
+
+      <div class="section">
+        <h3>Author &amp; Course</h3>
+        <div class="row"><span class="key">Author</span><span class="value">Devanshu Thakur</span></div>
+        <div class="row"><span class="key">Scholar Number</span><span class="value">26U020097</span></div>
+        <div class="row"><span class="key">Course</span><span class="value">Fundamentals of Computer Programming (CSE-1003)</span></div>
+        <div class="row"><span class="key">Institute</span><span class="value">IIIT Bhopal</span></div>
+      </div>
+
+      <div class="section">
+        <h3>Key Features</h3>
+        <div class="row"><span class="key">Primary Hardware Unique ID</span><span class="value">WebGL GPU + 2D Canvas + CPU threads + RAM + Screen/DPR + Timezone + UA + Accept-Language hashed into a unique hex ID</span></div>
+        <div class="row"><span class="key">Network &amp; Mobile Lock</span><span class="value">Restricts submissions to classroom Wi-Fi IP and blocks desktop/laptop User-Agents</span></div>
+        <div class="row"><span class="key">30s Rolling OTP (PIN Locked)</span><span class="value">Stateless 4-digit OTP rotating every 30s (with 30s grace buffer), hidden behind Teacher PIN</span></div>
+        <div class="row"><span class="key">Optional WebAuthn Biometrics</span><span class="value">Platform fingerprint/passkey check storing only cryptographic credential ID</span></div>
+        <div class="row"><span class="key">Proxy Collision Alerts</span><span class="value">Logs blocked duplicate devices, invalid OTPs, and off-network attempts in MySQL flagged_attempts</span></div>
+        <div class="row"><span class="key">Teacher Dashboard &amp; CSV</span><span class="value">Live attendance table with date filter and one-click .csv export</span></div>
+        <div class="row"><span class="key">Student 75% Self-Check</span><span class="value">Lookup attendance percentage vs. 75% threshold + Mass Bunk &amp; Redis-Lite tools</span></div>
+      </div>
+
+      <div class="section">
+        <h3>Tech Stack</h3>
+        <div class="row"><span class="key">Backend</span><span class="value">C++17, cpp-httplib, MySQL Connector/C (libmysql)</span></div>
+        <div class="row"><span class="key">Database</span><span class="value">MySQL 8.0 (attaindance &amp; flagged_attempts tables)</span></div>
+        <div class="row"><span class="key">Frontend</span><span class="value">HTML5, CSS3, Vanilla JS (Fetch API, WebAuthn, WebGL, Canvas)</span></div>
+        <div class="row"><span class="key">Hosting &amp; Tunnel</span><span class="value">Cloudflare Tunnel (cloudflared) + Vercel</span></div>
+      </div>
+
+      <div class="section">
+        <h3>Project Structure</h3>
+        <div class="row"><span class="key">server_3_2.cpp</span><span class="value">HTTP routes, IP/OS checks, Rolling OTP &amp; HW_ID hashing</span></div>
+        <div class="row"><span class="key">find_data_2.cpp</span><span class="value">MySQL schema setup, O(log n) duplicate sets &amp; queries</span></div>
+        <div class="row"><span class="key">insert_data_2.cpp</span><span class="value">SQL-escaped attendance &amp; flagged proxy inserts</span></div>
+        <div class="row"><span class="key">project_2.h</span><span class="value">Shared structs (AttendanceRecord, FlaggedAttempt) &amp; prototypes</span></div>
+        <div class="row"><span class="key">index_3.html</span><span class="value">Frontend UI (System theme default, Teacher PIN OTP, CSV, 75% meter)</span></div>
+      </div>
+
+      <div class="section">
+        <h3>API Endpoints</h3>
+        <div class="row"><span class="key">GET /</span><span class="value">Server health check &amp; active security modules</span></div>
+        <div class="row"><span class="key">GET /otp?pin=&lt;PIN&gt;</span><span class="value">Returns active 30-second 4-digit Rolling OTP &amp; countdown</span></div>
+        <div class="row"><span class="key">GET /records?date=...</span><span class="value">Fetches live attendance records from MySQL</span></div>
+        <div class="row"><span class="key">GET /flagged</span><span class="value">Returns blocked proxy &amp; hardware collision attempts</span></div>
+        <div class="row"><span class="key">GET /student-status</span><span class="value">Computes attended classes, total days &amp; 75% eligibility</span></div>
+        <div class="row"><span class="key">POST /mark</span><span class="value">Validates HW_ID, OTP, Wi-Fi IP, mobile UA &amp; WebAuthn ID</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Classic UI View -->
+<div id="classicView">
+  <div class="classic-topbar"><button type="button" class="classic-back-btn" id="modernBtn">Modern UI</button></div>
+  <form id="classicAttForm">
+    <h4 class="classic-title">Wifi Attendance System</h4>
+    <div id="classic_div1">
+      <h2 class="classic-name-bar"><a href="https://github.com/devanshu-thakur" style="text-decoration:none;color:white">Devanshu Thakur</a></h2>
+      <p class="classic-sub-line" style="font-style:oblique">Scholar Number: 26U020097</p>
+      <p class="classic-sub-line" style="font-style:normal">FoCP (CSE-1003)</p>
+    </div>
+    <div id="classic_div2">
+      <input type="text" name="student_name" id="classic_name_box" class="classic-input" placeholder="Enter Full Name..." required>
+      <input type="text" name="scholar_no" id="classic_input_box" class="classic-input" placeholder="Enter Scholar NO..." maxlength="9" required>
+      <input type="text" name="otp_code" id="classic_otp_box" class="classic-input" placeholder="4-Digit OTP..." maxlength="4" required>
+      <button type="button" id="classic_fp_btn" class="classic-back-btn" style="margin-bottom:.6rem">Scan Fingerprint (Optional)</button>
+      <button type="submit" id="classic_click">Submit</button>
+    </div>
+  </form>
+</div>
+
+<div class="palette-overlay" id="paletteOverlay" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="palette-box">
+    <input id="paletteInput" type="text" placeholder="Search commands…" autocomplete="off" aria-label="Search commands">
+    <div class="palette-results" id="paletteResults"></div>
+  </div>
+</div>
+<div class="toast-area" id="toastArea" aria-live="polite"></div>
+
+<script>
+const DEFAULT_SERVER_URL = "https://supreme-providence-railway-andrea.trycloudflare.com";
+let SERVER_URL = localStorage.getItem("attendance-server-url") || DEFAULT_SERVER_URL;
+
+const form = document.getElementById("attForm");
+const classicForm = document.getElementById("classicAttForm");
+const nameInput = document.getElementById("name_box");
+const input = document.getElementById("input_box");
+const otpInput = document.getElementById("otp_box");
+const classicNameInput = document.getElementById("classic_name_box");
+const classicInput = document.getElementById("classic_input_box");
+const classicOtpInput = document.getElementById("classic_otp_box");
+const submitBtn = document.getElementById("submitBtn");
+const menuBtn = document.getElementById("menuBtn");
+const menu = document.getElementById("menu");
+const overlay = document.getElementById("overlay");
+const serverCfgOverlay = document.getElementById("serverCfgOverlay");
+const readmeOverlay = document.getElementById("readmeOverlay");
+const redisOverlay = document.getElementById("redisOverlay");
+const bunkOverlay = document.getElementById("bunkOverlay");
+const toastArea = document.getElementById("toastArea");
+
+let verifiedFingerprintId = localStorage.getItem("attendance-fp-id") || "";
+let latestSqlRows = [];
+
+function toast(title,message){
+  const el=document.createElement("div");
+  el.className="toast";
+  const strong=document.createElement("strong");
+  strong.textContent=title;
+  const msg=document.createElement("div");
+  msg.textContent=message;
+  el.append(strong,msg);
+  toastArea.appendChild(el);
+  window.setTimeout(()=>el.remove(),4200);
+}
+
+function updateFpUI(){
+  const statusEl = document.getElementById("fpStatusText");
+  const btnEl = document.getElementById("scanFpBtn");
+  const modalFp = document.getElementById("modalFpInfo");
+  if(verifiedFingerprintId){
+    statusEl.textContent = "Fingerprint ID: " + verifiedFingerprintId.slice(0,22) + "…";
+    btnEl.textContent = "Verified ✓";
+    btnEl.classList.add("verified");
+    if(modalFp) modalFp.textContent = verifiedFingerprintId;
+  } else {
+    statusEl.textContent = "Fingerprint ID (Optional): Not scanned";
+    btnEl.textContent = "Scan Fingerprint (Optional)";
+    btnEl.classList.remove("verified");
+    if(modalFp) modalFp.textContent = "Not scanned";
+  }
+}
+updateFpUI();
+
+async function scanFingerprint(){
+  const statusEl = document.getElementById("fpStatusText");
+  if(!window.PublicKeyCredential){
+    toast("WebAuthn Unsupported","Your browser or connection (requires HTTPS/localhost) does not support biometric WebAuthn.");
+    return;
+  }
+  try{
+    statusEl.textContent = "Waiting for device fingerprint / biometric sensor…";
+    const credential = await navigator.credentials.create({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: { name: "IIIT Bhopal Anti-Proxy Attendance" },
+        user: {
+          id: crypto.getRandomValues(new Uint8Array(16)),
+          name: (input.value.trim() || "student") + "@iiitbhopal.ac.in",
+          displayName: nameInput.value.trim() || "Student Device"
+        },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+        authenticatorSelection: {
+          authenticatorAttachment: "platform",
+          userVerification: "required"
+        },
+        timeout: 60000
+      }
+    });
+    verifiedFingerprintId = credential.id;
+    localStorage.setItem("attendance-fp-id", verifiedFingerprintId);
+    updateFpUI();
+    logActivity("Fingerprint verified via WebAuthn");
+    toast("Fingerprint Verified","Biometric credential ID generated and ready to submit.");
+  } catch(err){
+    statusEl.textContent = "Scan cancelled or failed: " + err.message;
+    toast("Fingerprint Error", err.message);
+  }
+}
+document.getElementById("scanFpBtn").addEventListener("click", scanFingerprint);
+document.getElementById("classic_fp_btn").addEventListener("click", scanFingerprint);
+
+function updateInput(){
+  const value=input.value.trim();
+  const count=value.length;
+  document.getElementById("charCount").textContent=count+" / 9";
+  document.getElementById("inputProgress").style.width=Math.min(count/9*100,100)+"%";
+  const msg=document.getElementById("validationMsg");
+  if(!count){msg.textContent="Enter your full name, 9-character scholar number, and 4-digit OTP.";msg.className="validation";}
+  else if(count!==9){msg.textContent="Scholar number must be 9 characters.";msg.className="validation bad";}
+  else{msg.textContent="Scholar number length valid. Enter the 4-digit OTP shown on screen.";msg.className="validation good";}
+}
+input.addEventListener("input",updateInput);
+updateInput();
+
+function updateClock(){
+  const now=new Date();
+  document.getElementById("clockPill").textContent=now.toLocaleString(undefined,{weekday:"short",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const hour=now.getHours();
+  document.getElementById("greetingPill").textContent=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";
+}
+updateClock();
+setInterval(updateClock,1000);
+
+function updateNetwork(){
+  const online=navigator.onLine;
+  const status=online?"Browser online":"Browser offline";
+  document.getElementById("onlineStatus").textContent=status;
+  document.getElementById("onlineDot").classList.toggle("offline",!online);
+  document.getElementById("networkStatusDetail").textContent=status;
+  const conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  document.getElementById("networkTypeDetail").textContent=conn?(conn.effectiveType+" / "+(conn.downlink||"?")+" Mbps"):"Unavailable";
+  document.getElementById("rttInfo").textContent=conn&&conn.rtt!==undefined?(conn.rtt+" ms"):"Unavailable";
+}
+window.addEventListener("online",updateNetwork);
+window.addEventListener("offline",updateNetwork);
+updateNetwork();
+
+function getBrowser(){
+  const ua=navigator.userAgent;
+  if(ua.includes("Edg/"))return "Microsoft Edge";
+  if(ua.includes("OPR/"))return "Opera";
+  if(ua.includes("Chrome/"))return "Chrome / Chromium";
+  if(ua.includes("Firefox/"))return "Mozilla Firefox";
+  if(ua.includes("Safari/")&&!ua.includes("Chrome/"))return "Apple Safari";
+  return "Unidentified browser";
+}
+
+function getWebGLRenderer(){
+  try{
+    const canvas=document.createElement("canvas");
+    const gl=canvas.getContext("webgl")||canvas.getContext("experimental-webgl");
+    if(!gl)return "Unavailable";
+    const dbg=gl.getExtension("WEBGL_debug_renderer_info");
+    return dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):"WebGL Enabled";
+  }catch(_){return "Unavailable";}
+}
+
+async function refreshInfo(){
+  document.getElementById("cpuInfo").textContent=navigator.hardwareConcurrency?(navigator.hardwareConcurrency+" threads"):"Unavailable";
+  document.getElementById("ramInfo").textContent=navigator.deviceMemory?(navigator.deviceMemory+" GB (browser cap)"):"Unavailable";
+  document.getElementById("gpuInfo").textContent=getWebGLRenderer();
+  document.getElementById("touchInfo").textContent=String(navigator.maxTouchPoints ?? 0);
+  document.getElementById("screenInfo").textContent=innerWidth+" × "+innerHeight+" CSS px";
+  document.getElementById("physicalScreenInfo").textContent=screen.width+" × "+screen.height+" px";
+  document.getElementById("dprInfo").textContent=(window.devicePixelRatio||1)+"x";
+  const gamut=matchMedia("(color-gamut: p3)").matches?"Display-P3":"sRGB";
+  document.getElementById("colorDepthInfo").textContent=(screen.colorDepth||24)+"-bit ("+gamut+")";
+  document.getElementById("orientInfo").textContent=screen.orientation?.type||"Unavailable";
+  document.getElementById("secureCtxInfo").textContent=window.isSecureContext?"Yes (HTTPS / Localhost)":"No (HTTP)";
+  document.getElementById("webauthnInfo").textContent=window.PublicKeyCredential?"Supported":"Not Supported";
+  document.getElementById("browserInfo").textContent=getBrowser();
+  document.getElementById("platformInfo").textContent=navigator.userAgentData?.platform||navigator.platform||"Unavailable";
+  document.getElementById("uaFullInfo").textContent=navigator.userAgent;
+  document.getElementById("langTzInfo").textContent=(navigator.language||"?")+" · "+(Intl.DateTimeFormat().resolvedOptions().timeZone||"?");
+  updateFpUI();
+
+  if(navigator.getBattery){
+    try{
+      const bat=await navigator.getBattery();
+      document.getElementById("batteryInfo").textContent=Math.round(bat.level*100)+"% ("+(bat.charging?"Charging":"Discharging")+")";
+    }catch(_){document.getElementById("batteryInfo").textContent="Unavailable";}
+  }else{
+    document.getElementById("batteryInfo").textContent="API not exposed";
+  }
+
+  if(navigator.storage?.estimate){
+    try{
+      const est=await navigator.storage.estimate();
+      const usedMB=((est.usage||0)/(1024*1024)).toFixed(2);
+      const quotaMB=((est.quota||0)/(1024*1024)).toFixed(0);
+      document.getElementById("storageQuotaInfo").textContent=usedMB+" MB used / "+quotaMB+" MB quota";
+    }catch(_){document.getElementById("storageQuotaInfo").textContent="Enabled";}
+  }else{
+    document.getElementById("storageQuotaInfo").textContent="Enabled";
+  }
+}
+refreshInfo();
+window.addEventListener("resize",refreshInfo);
+
+/* Teacher-Only PIN Locked Rolling OTP Sync */
+let unlockedTeacherPin = sessionStorage.getItem("teacher-otp-pin") || "";
+let otpPollTimer = null;
+
+function setOtpUnlockedUI(isUnlocked){
+  document.getElementById("otpLockBox").style.display = isUnlocked ? "none" : "flex";
+  document.getElementById("otpLiveBox").style.display = isUnlocked ? "flex" : "none";
+}
+
+async function syncRollingOtp(isManualUnlock = false){
+  if(!unlockedTeacherPin) return;
+  const codeEl = document.getElementById("liveOtpCode");
+  const timerEl = document.getElementById("liveOtpTimer");
+  try{
+    const res = await fetch(SERVER_URL + "/otp?pin=" + encodeURIComponent(unlockedTeacherPin));
+    if(res.status === 401){
+      unlockedTeacherPin = "";
+      sessionStorage.removeItem("teacher-otp-pin");
+      setOtpUnlockedUI(false);
+      if(isManualUnlock) toast("Access Denied", "Incorrect Teacher PIN.");
+      return;
+    }
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    sessionStorage.setItem("teacher-otp-pin", unlockedTeacherPin);
+    setOtpUnlockedUI(true);
+    codeEl.textContent = data.otp || "----";
+    timerEl.textContent = "Expires in " + (data.seconds_left ?? 30) + "s";
+    if(isManualUnlock){
+      logActivity("Teacher unlocked Rolling OTP display");
+      toast("Teacher Mode Active", "Live 30-second Rolling OTP unlocked.");
+    }
+  }catch(_){
+    if(isManualUnlock) toast("Server Unreachable", "Cannot verify Teacher PIN while server is offline.");
+    codeEl.textContent = "OFFLINE";
+    timerEl.textContent = "Server offline";
+  }
+}
+
+document.getElementById("unlockOtpBtn").addEventListener("click", () => {
+  const pinVal = document.getElementById("teacherPinInput").value.trim();
+  if(!pinVal){
+    toast("PIN Required", "Enter the Teacher PIN to view the live Rolling OTP.");
+    return;
+  }
+  unlockedTeacherPin = pinVal;
+  syncRollingOtp(true);
+});
+
+document.getElementById("teacherPinInput").addEventListener("keydown", (e) => {
+  if(e.key === "Enter"){
+    e.preventDefault();
+    document.getElementById("unlockOtpBtn").click();
+  }
+});
+
+document.getElementById("lockOtpBtn").addEventListener("click", () => {
+  unlockedTeacherPin = "";
+  sessionStorage.removeItem("teacher-otp-pin");
+  document.getElementById("teacherPinInput").value = "";
+  setOtpUnlockedUI(false);
+  toast("OTP Locked", "Rolling OTP display hidden.");
+});
+
+if(unlockedTeacherPin){
+  syncRollingOtp(false);
+}
+setInterval(() => syncRollingOtp(false), 2000);
+
+/* Fetch & Display Marked Attendance from MySQL (/records) + CSV Export */
+function escHtml(str){
+  const d=document.createElement("div");
+  d.textContent=str||"";
+  return d.innerHTML;
+}
+async function loadSqlRecords(){
+  const tbody=document.getElementById("sqlRecordsBody");
+  const syncEl=document.getElementById("sqlLastSync");
+  const countEl=document.getElementById("sqlTotalCount");
+  const dateFilter=document.getElementById("filterDateInput").value;
+  try{
+    const url=dateFilter ? (SERVER_URL+"/records?date="+encodeURIComponent(dateFilter)) : (SERVER_URL+"/records");
+    const res=await fetch(url);
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    const rows=data.records||[];
+    latestSqlRows=rows;
+    countEl.textContent=String(rows.length);
+    syncEl.textContent="Last synced: "+new Date().toLocaleTimeString()+" ("+rows.length+" rows"+(dateFilter?" on "+dateFilter:"")+")";
+    if(!rows.length){
+      tbody.innerHTML='<tr><td colspan="5" style="color:var(--muted);text-align:center">No attendance records marked in MySQL for this view.</td></tr>';
+      return;
+    }
+    tbody.innerHTML=rows.map((r,idx)=>`
+      <tr>
+        <td>${idx+1}</td>
+        <td><strong>${escHtml(r.student_name||"—")}</strong></td>
+        <td class="mono">${escHtml(r.roll_no)}</td>
+        <td class="mono">${r.fingerprint_id?escHtml(r.fingerprint_id.slice(0,16))+"…":"—"}</td>
+        <td class="mono">${escHtml(r.marked_at||"—")}</td>
+      </tr>
+    `).join("");
+  }catch(err){
+    countEl.textContent="Offline";
+    syncEl.textContent="Unable to fetch SQL records (check server/tunnel)";
+    tbody.innerHTML='<tr><td colspan="5" style="color:var(--warning);text-align:center">Could not load MySQL records. Ensure C++ server is running.</td></tr>';
+  }
+}
+document.getElementById("refreshSqlBtn").addEventListener("click",()=>{loadSqlRecords();toast("Refreshing SQL","Fetching latest rows from MySQL…");});
+document.getElementById("filterDateInput").addEventListener("change",loadSqlRecords);
+document.getElementById("clearDateFilterBtn").addEventListener("click",()=>{document.getElementById("filterDateInput").value="";loadSqlRecords();});
+loadSqlRecords();
+
+/* One-Click CSV Export (Feature 1) */
+document.getElementById("exportCsvBtn").addEventListener("click",()=>{
+  if(!latestSqlRows.length){
+    toast("No Data","No attendance records loaded to export.");
+    return;
+  }
+  const header=["S.No","Student Name","Scholar Number","Fingerprint ID","Marked At"];
+  const lines=[header.join(",")];
+  latestSqlRows.forEach((r,idx)=>{
+    const cols=[
+      idx+1,
+      `"${(r.student_name||"").replace(/"/g,'""')}"`,
+      `"${(r.roll_no||"").replace(/"/g,'""')}"`,
+      `"${(r.fingerprint_id||"None").replace(/"/g,'""')}"`,
+      `"${(r.marked_at||"").replace(/"/g,'""')}"`
+    ];
+    lines.push(cols.join(","));
+  });
+  const blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  const tag=document.getElementById("filterDateInput").value || new Date().toISOString().slice(0,10);
+  a.href=url;
+  a.download=`attendance_${tag}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  logActivity("Exported attendance CSV ("+latestSqlRows.length+" rows)");
+  toast("CSV Downloaded",`Saved attendance_${tag}.csv`);
+});
+
+/* Feature 4: Fetch Blocked Proxy & Collision Alerts (/flagged) */
+async function loadFlaggedAttempts(){
+  const tbody=document.getElementById("flaggedRecordsBody");
+  const badge=document.getElementById("flaggedCountBadge");
+  try{
+    const res=await fetch(SERVER_URL+"/flagged");
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    const rows=data.flagged||[];
+    badge.textContent=String(rows.length);
+    if(!rows.length){
+      tbody.innerHTML='<tr><td colspan="5" style="color:var(--muted);text-align:center">No blocked proxy attempts recorded yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML=rows.map((f,idx)=>`
+      <tr>
+        <td>${idx+1}</td>
+        <td class="mono">${escHtml(f.roll_no||"—")}</td>
+        <td><span class="alert-badge">${escHtml(f.reason)}</span></td>
+        <td class="mono">${escHtml((f.hardware_id||"").slice(0,12))}… / ${escHtml(f.client_ip||"—")}</td>
+        <td class="mono">${escHtml(f.attempted_at||"—")}</td>
+      </tr>
+    `).join("");
+  }catch(_){
+    tbody.innerHTML='<tr><td colspan="5" style="color:var(--muted);text-align:center">Proxy alert feed unavailable while server is offline.</td></tr>';
+  }
+}
+document.getElementById("refreshFlaggedBtn").addEventListener("click",()=>{loadFlaggedAttempts();toast("Refreshing Alerts","Syncing proxy collision logs…");});
+loadFlaggedAttempts();
+
+/* Feature 5: Student Self-Check & 75% Attendance Meter (/student-status) */
+async function checkStudentAttendance(){
+  const scholar=document.getElementById("selfCheckInput").value.trim().toUpperCase();
+  const box=document.getElementById("selfCheckResult");
+  if(scholar.length!==9){
+    toast("Invalid Scholar Number","Enter a 9-character scholar number to check attendance.");
+    return;
+  }
+  box.style.display="block";
+  box.textContent="Checking attendance record in MySQL…";
+  try{
+    const res=await fetch(SERVER_URL+"/student-status?scholar_no="+encodeURIComponent(scholar));
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    const pct=Number(data.percentage||0).toFixed(2);
+    const isLow=Boolean(data.below_75);
+    const badgeHtml=data.total_classes===0
+      ? '<span class="safe-badge">NO LECTURES RECORDED YET</span>'
+      : (isLow
+          ? `<span class="alert-badge">BELOW 75% THRESHOLD (${pct}%)</span>`
+          : `<span class="safe-badge">ELIGIBLE ≥ 75% (${pct}%)</span>`);
+    box.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <strong>${escHtml(data.student_name||scholar)} (${escHtml(data.scholar_no)})</strong>
+        ${badgeHtml}
+      </div>
+      <div class="row"><span class="key">Classes Attended</span><span class="value">${data.attended} / ${data.total_classes}</span></div>
+      <div class="row"><span class="key">Current Attendance %</span><span class="value" style="color:${isLow?'#f87171':'#10b981'};font-weight:700">${pct}%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,Number(pct))}%;background:${isLow?'#ef4444':'var(--accent2)'}"></div></div>
+    `;
+    logActivity("Checked attendance % for "+scholar);
+  }catch(_){
+    box.innerHTML='<span style="color:var(--warning)">Unable to reach server to compute attendance percentage.</span>';
+  }
+}
+document.getElementById("selfCheckBtn").addEventListener("click",checkStudentAttendance);
+
+/* Menu & Modals */
+menuBtn.addEventListener("click",()=>{
+  menu.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded",menu.classList.contains("open"));
+});
+document.addEventListener("click",e=>{
+  if(!menu.contains(e.target)&&!menuBtn.contains(e.target)){
+    menu.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");
+  }
+});
+
+document.getElementById("serverCfgBtn").addEventListener("click",()=>{menu.classList.remove("open");document.getElementById("apkServerInput").value=SERVER_URL;serverCfgOverlay.classList.add("show");});
+document.getElementById("closeServerCfg").addEventListener("click",()=>serverCfgOverlay.classList.remove("show"));
+serverCfgOverlay.addEventListener("click",e=>{if(e.target===serverCfgOverlay)serverCfgOverlay.classList.remove("show")});
+document.getElementById("saveApkServerBtn").addEventListener("click",()=>{
+  const v=document.getElementById("apkServerInput").value.trim().replace(/\/$/,"");
+  if(!v)return;
+  SERVER_URL=v;localStorage.setItem("attendance-server-url",v);
+  serverCfgOverlay.classList.remove("show");
+  toast("Server URL Updated",v);
+  loadSqlRecords();loadFlaggedAttempts();
+});
+document.getElementById("resetApkServerBtn").addEventListener("click",()=>{
+  SERVER_URL=DEFAULT_SERVER_URL;localStorage.removeItem("attendance-server-url");
+  document.getElementById("apkServerInput").value=DEFAULT_SERVER_URL;
+  toast("Server URL Reset","Restored default tunnel URL.");
+});
+document.getElementById("readmeBtn").addEventListener("click",()=>{menu.classList.remove("open");readmeOverlay.classList.add("show");});
+document.getElementById("closeReadme").addEventListener("click",()=>readmeOverlay.classList.remove("show"));
+readmeOverlay.addEventListener("click",e=>{if(e.target===readmeOverlay)readmeOverlay.classList.remove("show")});
+
+document.getElementById("infoBtn").addEventListener("click",()=>{menu.classList.remove("open");overlay.classList.add("show");refreshInfo();});
+document.getElementById("closeModal").addEventListener("click",()=>overlay.classList.remove("show"));
+overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.classList.remove("show")});
+
+document.getElementById("redisBtn").addEventListener("click",()=>{menu.classList.remove("open");redisOverlay.classList.add("show");document.getElementById("redisInput").focus();});
+document.getElementById("closeRedis").addEventListener("click",()=>redisOverlay.classList.remove("show"));
+redisOverlay.addEventListener("click",e=>{if(e.target===redisOverlay)redisOverlay.classList.remove("show")});
+
+document.getElementById("bunkBtn").addEventListener("click",()=>{menu.classList.remove("open");bunkOverlay.classList.add("show");calculateBunk();});
+document.getElementById("closeBunk").addEventListener("click",()=>bunkOverlay.classList.remove("show"));
+bunkOverlay.addEventListener("click",e=>{if(e.target===bunkOverlay)bunkOverlay.classList.remove("show")});
+
+document.getElementById("faqBtn").addEventListener("click",()=>{
+  menu.classList.remove("open");
+  document.getElementById("faqSection").scrollIntoView({behavior:document.body.classList.contains("no-motion")?"auto":"smooth"});
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    overlay.classList.remove("show");
+    readmeOverlay.classList.remove("show");
+    redisOverlay.classList.remove("show");
+    bunkOverlay.classList.remove("show");
+    menu.classList.remove("open");
+  }
+});
+
+/* Redis-Lite Terminal Logic (persisted in localStorage with prefix 'redislite:') */
+const REDIS_PREFIX = "redislite:";
+const redisOut = document.getElementById("redisOutput");
+function redisPrint(text, cls=""){
+  const line=document.createElement("div");
+  line.className="redis-line "+cls;
+  line.textContent=text;
+  redisOut.appendChild(line);
+  redisOut.scrollTop=redisOut.scrollHeight;
+}
+redisPrint("Redis-Lite v1.0 (LocalStorage Engine) — Type HELP for commands.");
+
+function runRedisCommand(raw){
+  const trimmed=raw.trim();
+  if(!trimmed)return;
+  redisPrint("redis> "+trimmed,"cmd");
+  const parts=trimmed.match(/(?:[^\s"]+|"[^"]*")+/g)||[];
+  const cmd=(parts[0]||"").toUpperCase();
+  const arg1=parts[1]?parts[1].replace(/^"|"$/g,""):"";
+  const arg2=parts.slice(2).join(" ").replace(/^"|"$/g,"");
+
+  switch(cmd){
+    case "HELP":
+      redisPrint("Commands: SET <key> <val> | GET <key> | DEL <key> | EXISTS <key> | INCR <key> | KEYS * | DBSIZE | FLUSHALL | INFO | CLEAR");
+      break;
+    case "PING":
+      redisPrint("PONG");
+      break;
+    case "SET":
+      if(!arg1||!arg2){redisPrint("(error) ERR wrong number of arguments for 'set' command","err");break;}
+      localStorage.setItem(REDIS_PREFIX+arg1,arg2);
+      redisPrint("OK");
+      break;
+    case "GET":{
+      if(!arg1){redisPrint("(error) ERR wrong number of arguments for 'get' command","err");break;}
+      const val=localStorage.getItem(REDIS_PREFIX+arg1);
+      redisPrint(val!==null?`"${val}"`:"(nil)");
+      break;
+    }
+    case "DEL":{
+      if(!arg1){redisPrint("(error) ERR wrong number of arguments for 'del' command","err");break;}
+      const existed=localStorage.getItem(REDIS_PREFIX+arg1)!==null;
+      localStorage.removeItem(REDIS_PREFIX+arg1);
+      redisPrint(existed?"(integer) 1":"(integer) 0");
+      break;
+    }
+    case "EXISTS":{
+      const existed=localStorage.getItem(REDIS_PREFIX+arg1)!==null;
+      redisPrint(existed?"(integer) 1":"(integer) 0");
+      break;
+    }
+    case "INCR":{
+      if(!arg1){redisPrint("(error) ERR wrong number of arguments for 'incr'","err");break;}
+      const cur=Number(localStorage.getItem(REDIS_PREFIX+arg1)||0);
+      if(Number.isNaN(cur)){redisPrint("(error) ERR value is not an integer","err");break;}
+      const nxt=cur+1;
+      localStorage.setItem(REDIS_PREFIX+arg1,String(nxt));
+      redisPrint("(integer) "+nxt);
+      break;
+    }
+    case "KEYS":{
+      const keys=[];
+      for(let i=0;i<localStorage.length;i++){
+        const k=localStorage.key(i);
+        if(k&&k.startsWith(REDIS_PREFIX))keys.push(k.slice(REDIS_PREFIX.length));
+      }
+      if(!keys.length)redisPrint("(empty array)");
+      else keys.forEach((k,idx)=>redisPrint(`${idx+1}) "${k}"`));
+      break;
+    }
+    case "DBSIZE":{
+      let cnt=0;
+      for(let i=0;i<localStorage.length;i++){
+        if(localStorage.key(i)?.startsWith(REDIS_PREFIX))cnt++;
+      }
+      redisPrint("(integer) "+cnt);
+      break;
+    }
+    case "FLUSHALL":{
+      const toDel=[];
+      for(let i=0;i<localStorage.length;i++){
+        const k=localStorage.key(i);
+        if(k&&k.startsWith(REDIS_PREFIX))toDel.push(k);
+      }
+      toDel.forEach(k=>localStorage.removeItem(k));
+      redisPrint("OK (Cleared "+toDel.length+" keys)");
+      break;
+    }
+    case "INFO":
+      redisPrint("# Server\nredis_lite_version:1.0.0\nstorage_engine:browser_localStorage\npersistence:enabled");
+      break;
+    case "CLEAR":
+      redisOut.replaceChildren();
+      break;
+    default:
+      redisPrint(`(error) ERR unknown command '${cmd}'. Type HELP.`,"err");
+  }
+}
+document.getElementById("redisForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const inp=document.getElementById("redisInput");
+  runRedisCommand(inp.value);
+  inp.value="";
+});
+
+/* Mass Bunk & Remaining Days Calculator (persisted in localStorage) */
+const BUNK_KEY = "attendance-bunk-calc";
+const bunkAttendedEl = document.getElementById("bunkAttended");
+const bunkConductedEl = document.getElementById("bunkConducted");
+const bunkRemainingEl = document.getElementById("bunkRemaining");
+const bunkTargetEl = document.getElementById("bunkTarget");
+const bunkResultBox = document.getElementById("bunkResultBox");
+
+function loadBunkSaved(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(BUNK_KEY)||"null");
+    if(saved){
+      bunkAttendedEl.value=saved.attended??32;
+      bunkConductedEl.value=saved.conducted??40;
+      bunkRemainingEl.value=saved.remaining??20;
+      bunkTargetEl.value=saved.target??75;
+    }
+  }catch(_){}
+}
+loadBunkSaved();
+
+function calculateBunk(){
+  const att=Math.max(0,Number(bunkAttendedEl.value)||0);
+  const cond=Math.max(1,Number(bunkConductedEl.value)||1);
+  const rem=Math.max(0,Number(bunkRemainingEl.value)||0);
+  const target=Math.min(100,Math.max(1,Number(bunkTargetEl.value)||75));
+
+  const currentPct=((att/cond)*100).toFixed(2);
+  const totalFuture=cond+rem;
+  const minRequiredTotal=Math.ceil((target/100)*totalFuture);
+  const maxTotalAbsences=totalFuture-minRequiredTotal;
+  const alreadyAbsent=Math.max(0,cond-att);
+  const safeBunksLeft=maxTotalAbsences-alreadyAbsent;
+  const mustAttend=Math.max(0,minRequiredTotal-att);
+  const maxPossiblePct=(((att+rem)/totalFuture)*100).toFixed(2);
+
+  if(safeBunksLeft>=0){
+    bunkResultBox.innerHTML=`
+      <span class="bunk-badge safe">SAFE ZONE (${currentPct}% Current)</span>
+      <div class="row"><span class="key">Safe Mass Bunks Left (from ${rem} remaining)</span><span class="value" style="color:#10b981;font-weight:700">${safeBunksLeft} classes/days</span></div>
+      <div class="row"><span class="key">Must Attend out of Remaining ${rem}</span><span class="value">${mustAttend} classes/days</span></div>
+      <div class="row"><span class="key">Max Possible Attendance if 0 Bunks</span><span class="value">${maxPossiblePct}%</span></div>
+    `;
+  } else {
+    const shortage=Math.abs(safeBunksLeft);
+    bunkResultBox.innerHTML=`
+      <span class="bunk-badge danger">ATTENDANCE SHORTAGE (${currentPct}% Current)</span>
+      <div class="row"><span class="key">Safe Bunks Remaining</span><span class="value" style="color:#ef4444;font-weight:700">0 (Short by ${shortage} classes)</span></div>
+      <div class="row"><span class="key">Must Attend All Remaining</span><span class="value">${rem} classes/days</span></div>
+      <div class="row"><span class="key">Max Possible Attendance at End</span><span class="value">${maxPossiblePct}% (Target: ${target}%)</span></div>
+    `;
+  }
+}
+[bunkAttendedEl,bunkConductedEl,bunkRemainingEl,bunkTargetEl].forEach(el=>el.addEventListener("input",calculateBunk));
+calculateBunk();
+
+document.getElementById("saveBunkBtn").addEventListener("click",()=>{
+  localStorage.setItem(BUNK_KEY,JSON.stringify({
+    attended:Number(bunkAttendedEl.value),
+    conducted:Number(bunkConductedEl.value),
+    remaining:Number(bunkRemainingEl.value),
+    target:Number(bunkTargetEl.value)
+  }));
+  calculateBunk();
+  logActivity("Saved Mass Bunk calculation locally");
+  toast("Saved Locally","Bunk calculator state saved to localStorage.");
+});
+document.getElementById("resetBunkBtn").addEventListener("click",()=>{
+  localStorage.removeItem(BUNK_KEY);
+  bunkAttendedEl.value=32;bunkConductedEl.value=40;bunkRemainingEl.value=20;bunkTargetEl.value=75;
+  calculateBunk();
+  toast("Reset","Default values restored.");
+});
+
+/* Themes & 10 Accent Colors */
+function applyTheme(theme){
+  document.body.classList.toggle("light",theme==="light");
+  if(theme==="system")document.body.classList.toggle("light",matchMedia("(prefers-color-scheme: light)").matches);
+  document.querySelectorAll(".theme-btn").forEach(b=>b.classList.toggle("active",b.dataset.theme===theme));
+  localStorage.setItem("attendance-theme",theme);
+}
+document.querySelectorAll(".theme-btn").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.theme)));
+const savedTheme=localStorage.getItem("attendance-theme")||"system";
+applyTheme(savedTheme);
+matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{
+  if((localStorage.getItem("attendance-theme")||"system")==="system")applyTheme("system");
+});
+
+const accentClasses=["accent-cyan","accent-rose","accent-amber","accent-violet","accent-emerald","accent-crimson","accent-teal","accent-fuchsia","accent-lime"];
+function applyAccent(name){
+  document.body.classList.remove(...accentClasses);
+  if(name!=="default")document.body.classList.add("accent-"+name);
+  localStorage.setItem("attendance-accent",name);
+  document.querySelectorAll(".color-btn").forEach(b=>b.classList.toggle("active",b.dataset.accent===name));
+  const statEl=document.getElementById("activeAccentStat");
+  if(statEl)statEl.textContent=name==="default"?"Indigo":name.charAt(0).toUpperCase()+name.slice(1);
+}
+document.querySelectorAll(".color-btn").forEach(b=>b.addEventListener("click",()=>applyAccent(b.dataset.accent)));
+applyAccent(localStorage.getItem("attendance-accent")||"default");
+
+document.getElementById("fontBtn").addEventListener("click",()=>{
+  document.body.classList.toggle("large-text");
+  localStorage.setItem("attendance-large-text",document.body.classList.contains("large-text"));
+});
+document.getElementById("compactBtn").addEventListener("click",()=>{
+  document.body.classList.toggle("compact");
+  localStorage.setItem("attendance-compact",document.body.classList.contains("compact"));
+});
+document.getElementById("motionBtn").addEventListener("click",()=>{
+  document.body.classList.toggle("no-motion");
+  localStorage.setItem("attendance-no-motion",document.body.classList.contains("no-motion"));
+});
+document.getElementById("paletteBtn").addEventListener("click",()=>{menu.classList.remove("open");openPalette();});
+let soundEnabled=localStorage.getItem("attendance-sound")==="true";
+let hapticEnabled=localStorage.getItem("attendance-haptic")==="true";
+function feedback(){
+  if(hapticEnabled && navigator.vibrate) navigator.vibrate(15);
+  if(soundEnabled){
+    try{
+      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.frequency.value=660;gain.gain.value=.025;
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.start();osc.stop(ctx.currentTime+.045);
+    }catch(_){}
+  }
+}
+document.getElementById("soundBtn").addEventListener("click",()=>{soundEnabled=!soundEnabled;localStorage.setItem("attendance-sound",soundEnabled);toast("UI sound",soundEnabled?"Enabled":"Disabled");feedback();});
+document.getElementById("hapticBtn").addEventListener("click",()=>{hapticEnabled=!hapticEnabled;localStorage.setItem("attendance-haptic",hapticEnabled);toast("Haptic feedback",hapticEnabled?"Enabled":"Disabled");feedback();});
+document.getElementById("fontChoiceBtn").addEventListener("click",()=>{
+  const modes=["","font-serif","font-mono"];
+  let current=modes.findIndex(m=>m&&document.body.classList.contains(m));
+  document.body.classList.remove("font-serif","font-mono");
+  const next=modes[(current+1)%modes.length];
+  if(next)document.body.classList.add(next);
+  localStorage.setItem("attendance-font",next);
+  toast("Font changed",next==="font-serif"?"Serif":next==="font-mono"?"Monospace":"System");
+});
+document.getElementById("resetPrefsBtn").addEventListener("click",()=>{
+  ["attendance-theme","attendance-accent","attendance-large-text","attendance-compact","attendance-no-motion","attendance-sound","attendance-haptic","attendance-font"].forEach(k=>localStorage.removeItem(k));
+  document.body.classList.remove("light","large-text","compact","no-motion","font-serif","font-mono",...accentClasses);
+  applyTheme("system");applyAccent("default");soundEnabled=false;hapticEnabled=false;
+  toast("Preferences reset","Interface preferences restored.");
+});
+if(localStorage.getItem("attendance-large-text")==="true")document.body.classList.add("large-text");
+if(localStorage.getItem("attendance-compact")==="true")document.body.classList.add("compact");
+if(localStorage.getItem("attendance-no-motion")==="true")document.body.classList.add("no-motion");
+if(localStorage.getItem("attendance-font"))document.body.classList.add(localStorage.getItem("attendance-font"));
+
+document.getElementById("classicBtn").addEventListener("click",()=>{menu.classList.remove("open");document.body.classList.add("classic-mode");});
+document.getElementById("modernBtn").addEventListener("click",()=>{document.body.classList.remove("classic-mode");});
+
+/* Primary Hardware Unique ID Signature (WebGL GPU + 2D Canvas + CPU + Screen + DPR + RAM + Timezone) */
+function getCanvasFingerprint(){
+  try{
+    const c=document.createElement("canvas");
+    c.width=200;c.height=40;
+    const ctx=c.getContext("2d");
+    ctx.textBaseline="top";
+    ctx.font="14px 'Arial'";
+    ctx.fillStyle="#f60";
+    ctx.fillRect(10,5,60,20);
+    ctx.fillStyle="#069";
+    ctx.fillText("IIITB-HW-ID",14,10);
+    return c.toDataURL().slice(-48);
+  }catch(_){return "no-canvas";}
+}
+
+function getDeviceHardwareSignature(){
+  const traits = [
+    getWebGLRenderer(),
+    getCanvasFingerprint(),
+    screen.width + "x" + screen.height,
+    screen.colorDepth || 24,
+    window.devicePixelRatio || 1,
+    navigator.hardwareConcurrency || 0,
+    navigator.deviceMemory || 0,
+    navigator.platform || "",
+    Intl.DateTimeFormat().resolvedOptions().timeZone || ""
+  ].join("|");
+  return traits;
+}
+
+/* Submit Attendance with Primary Hardware Unique ID + Rolling OTP + Name + Scholar Number + Optional Fingerprint ID */
+async function submitAttendance(studentName, scholar, otpCode, button, sourceForm){
+  const cleanName = studentName.trim();
+  const cleaned = scholar.trim().toUpperCase();
+  const cleanOtp = (otpCode || "").trim();
+  if(cleanName.length < 2){
+    toast("Check Name","Please enter your full name (at least 2 characters).");
+    return;
+  }
+  if(cleaned.length !== 9){
+    toast("Check Scholar Number","Please enter a 9-character scholar number.");
+    return;
+  }
+  if(cleanOtp.length !== 4){
+    toast("Check Classroom OTP","Please enter the 4-digit Rolling OTP shown on the screen.");
+    return;
+  }
+  if(!navigator.onLine){
+    toast("No Connection","Your browser is offline.");
+    return;
+  }
+  button.disabled=true;
+  const original=button.textContent;
+  button.textContent="Submitting…";
+  try{
+    const response=await fetch(SERVER_URL+"/mark",{
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:new URLSearchParams({
+        student_name: cleanName,
+        scholar_no: cleaned,
+        otp_code: cleanOtp,
+        hw_id: getDeviceHardwareSignature(),
+        fingerprint_id: verifiedFingerprintId || ""
+      })
+    });
+    const text=await response.text();
+    if(response.ok){
+      toast("Attendance Marked", text);
+      logActivity("Marked attendance for "+cleanName+" ("+cleaned+")");
+      loadSqlRecords();
+    }else{
+      toast("Submission Rejected", text);
+      logActivity("Rejected: "+text);
+      loadFlaggedAttempts();
+    }
+  }catch(err){
+    toast("Server Unreachable","Check the C++ server and Cloudflare tunnel URL.");
+  }finally{
+    button.disabled=false;
+    button.textContent=original;
+    if(sourceForm===form)updateInput();
+  }
+}
+
+form.addEventListener("submit",e=>{
+  e.preventDefault();
+  submitAttendance(nameInput.value, input.value, otpInput.value, submitBtn, form);
+});
+classicForm.addEventListener("submit",e=>{
+  e.preventDefault();
+  submitAttendance(classicNameInput.value, classicInput.value, classicOtpInput.value, document.getElementById("classic_click"), classicForm);
+});
+
+/* Local Activity Log */
+const activityList=document.getElementById("activityList");
+function logActivity(label){
+  const item=document.createElement("div");item.className="activity-item";
+  const time=document.createElement("time");time.textContent=new Date().toLocaleTimeString();
+  const text=document.createElement("span");text.textContent=label;
+  item.append(time,text);activityList.prepend(item);
+  while(activityList.children.length>20)activityList.lastElementChild.remove();
+}
+logActivity("Portal page opened");
+document.getElementById("clearActivity").addEventListener("click",()=>{activityList.replaceChildren();logActivity("Timeline cleared");});
+
+/* Command Palette */
+const paletteOverlay=document.getElementById("paletteOverlay");
+const paletteInput=document.getElementById("paletteInput");
+const paletteResults=document.getElementById("paletteResults");
+const commands=[
+  {name:"Scan Fingerprint ID",action:scanFingerprint},
+  {name:"Refresh Marked Attendance (MySQL)",action:loadSqlRecords},
+  {name:"Export Attendance CSV",action:()=>document.getElementById("exportCsvBtn").click()},
+  {name:"Refresh Proxy Alerts",action:loadFlaggedAttempts},
+  {name:"Open Project README & Docs",action:()=>{readmeOverlay.classList.add("show");}},
+  {name:"Open Detailed System Information",action:()=>{overlay.classList.add("show");refreshInfo();}},
+  {name:"Open Redis-Lite Terminal",action:()=>{redisOverlay.classList.add("show");document.getElementById("redisInput").focus();}},
+  {name:"Open Mass Bunk & Remaining Days Calculator",action:()=>{bunkOverlay.classList.add("show");calculateBunk();}},
+  {name:"Toggle Classic UI",action:()=>document.body.classList.toggle("classic-mode")},
+  {name:"Use Dark Theme",action:()=>applyTheme("dark")},
+  {name:"Use Light Theme",action:()=>applyTheme("light")},
+  {name:"Reset UI Preferences",action:()=>document.getElementById("resetPrefsBtn").click()}
+];
+function renderCommands(filter=""){
+  paletteResults.replaceChildren();
+  commands.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase())).forEach(c=>{
+    const b=document.createElement("button");b.className="palette-item";b.textContent=c.name;
+    b.addEventListener("click",()=>{paletteOverlay.classList.remove("show");c.action();});
+    paletteResults.append(b);
+  });
+}
+function openPalette(){paletteOverlay.classList.add("show");paletteInput.value="";renderCommands();paletteInput.focus();}
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openPalette();}});
+paletteInput.addEventListener("input",()=>renderCommands(paletteInput.value));
+paletteOverlay.addEventListener("click",e=>{if(e.target===paletteOverlay)paletteOverlay.classList.remove("show")});
+renderCommands();
+
+/* Session Clock */
+const sessionStart=Date.now();
+setInterval(()=>{
+  const elapsed=Math.floor((Date.now()-sessionStart)/1000);
+  const m=String(Math.floor(elapsed/60)).padStart(2,"0");
+  const s=String(elapsed%60).padStart(2,"0");
+  document.getElementById("sessionDuration").textContent=m+":"+s;
+},1000);
+</script>
+</body>
+</html>
